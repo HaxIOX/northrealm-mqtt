@@ -125,11 +125,31 @@ function getIsDesktop() {
   return detectRuntime().isDesktopShell || !!window.matchMedia?.(DESKTOP_QUERY).matches;
 }
 
-export function ThemeProvider({ children }) {
+// 嵌入模式：地址带 ?embed=1 时主题由宿主页面决定，不写入本地设置
+const EMBED_PARAMS = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+const IS_EMBED = EMBED_PARAMS.has('embed');
+
+function getInitialTheme() {
+  if (IS_EMBED) return EMBED_PARAMS.get('theme') === 'dark' ? 'dark' : 'light';
   // 默认浅色；用户手动切换过则沿用保存的选择。不跟随系统主题。
-  const [theme, setTheme] = useState(() => (localStorage.getItem('mqtt_theme') === 'dark' ? 'dark' : 'light'));
+  return localStorage.getItem('mqtt_theme') === 'dark' ? 'dark' : 'light';
+}
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(getInitialTheme);
 
   const [isDesktop, setIsDesktop] = useState(getIsDesktop);
+
+  // 宿主页面切换主题时发 { type: 'host-theme', theme } 过来，只认父窗口
+  useEffect(() => {
+    if (!IS_EMBED) return undefined;
+    const handleMessage = (event) => {
+      if (event.source !== window.parent || event.data?.type !== 'host-theme') return;
+      if (event.data.theme === 'dark' || event.data.theme === 'light') setTheme(event.data.theme);
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia?.(DESKTOP_QUERY);
@@ -142,7 +162,7 @@ export function ThemeProvider({ children }) {
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
-    localStorage.setItem('mqtt_theme', newTheme);
+    if (!IS_EMBED) localStorage.setItem('mqtt_theme', newTheme);
   };
 
   const mobileTheme = theme === 'light' ? lightTheme : darkTheme;

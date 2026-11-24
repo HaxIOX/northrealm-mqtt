@@ -80,8 +80,11 @@ export function useMqttLogState({ isDevMode }) {
     });
   };
 
+  // 只滚动日志列表自身；scrollIntoView 会连带滚动外层页面，被 iframe 嵌入时会把宿主页面往下拽
   useEffect(() => {
-    if (isAutoScroll) logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isAutoScroll) return;
+    const list = logsEndRef.current?.closest('.overflow-y-auto');
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   }, [logs, isAutoScroll]);
 
   const clearLogs = () => setLogs([]);

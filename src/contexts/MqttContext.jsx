@@ -225,10 +225,6 @@ export function MqttProvider({ children }) {
   });
 
   useEffect(() => {
-    if (isAutoScroll) logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [isAutoScroll, logs, logsEndRef]);
-
-  useEffect(() => {
     const handleKeyDown = (e) => {
       if (eventCenterOpen && e.key === 'Escape') {
         e.preventDefault();

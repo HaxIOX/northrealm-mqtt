@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web: `?embed=1&theme=dark|light` embed mode; the theme follows the host page via `{ type: "host-theme", theme }` messages and is not saved locally
+- Logs: auto-scroll only scrolls the log list, no longer drags the outer page when embedded in an iframe
+
 ## 0.1.16
 
 - Desktop: clicking a common quick action now fills the publish area; Shift+click sends (0.1.15 sent on click)
