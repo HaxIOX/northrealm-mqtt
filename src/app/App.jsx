@@ -91,7 +91,7 @@ function AppShell() {
 
   const handlePointerDown = (event) => {
     if (
-      !window.matchMedia('(max-width: 1023px)').matches
+      isDesktop
       || !event.isPrimary
       || (event.pointerType === 'mouse' && event.button !== 0)
       || event.clientX > 24

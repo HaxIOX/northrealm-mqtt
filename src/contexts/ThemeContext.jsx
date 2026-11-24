@@ -111,7 +111,12 @@ const desktopDarkTheme = {
   floatingPanel: 'bg-[#18181B]/90 shadow-xl shadow-black/40 border border-white/10 rounded-xl',
 };
 
-const DESKTOP_QUERY = '(min-width: 1024px)';
+// 嵌入模式：地址带 ?embed=1 时主题由宿主页面决定，不写入本地设置
+const EMBED_PARAMS = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+const IS_EMBED = EMBED_PARAMS.has('embed');
+
+// 嵌入时 iframe 通常不到 1024 宽，桌面布局放宽到 768，与 Electron 窄窗口一样用桌面布局
+const DESKTOP_QUERY = IS_EMBED ? '(min-width: 768px)' : '(min-width: 1024px)';
 
 function isNativeApp() {
   return typeof window !== 'undefined'
@@ -124,10 +129,6 @@ function getIsDesktop() {
   if (typeof window === 'undefined' || isNativeApp()) return false;
   return detectRuntime().isDesktopShell || !!window.matchMedia?.(DESKTOP_QUERY).matches;
 }
-
-// 嵌入模式：地址带 ?embed=1 时主题由宿主页面决定，不写入本地设置
-const EMBED_PARAMS = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
-const IS_EMBED = EMBED_PARAMS.has('embed');
 
 function getInitialTheme() {
   if (IS_EMBED) return EMBED_PARAMS.get('theme') === 'dark' ? 'dark' : 'light';

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Web: `?embed=1&theme=dark|light` embed mode; the theme follows the host page via `{ type: "host-theme", theme }` messages and is not saved locally
+- Web: `?embed=1&theme=dark|light` embed mode; the theme follows the host page via `{ type: "host-theme", theme }` messages and is not saved locally; the desktop layout is used from 768px wide when embedded
 - Logs: auto-scroll only scrolls the log list, no longer drags the outer page when embedded in an iframe
 
 ## 0.1.16
